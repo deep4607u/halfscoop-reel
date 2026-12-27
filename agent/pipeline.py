@@ -297,7 +297,7 @@ def run(args, cfg=None, ideas=None, state=None, synth=None, http=instagram._http
         if args.git:
             git_push(["state", "posts"], "reel agent: failed %s" % idea["id"])
         return 2
-    entry["status"] = "rendered"
+    entry["status"] = "rendered" if live else "dryrun"  # a dry run never uses up an idea
     print("Rendered %s (%s, %s, %.1fs)" % (fname, idea["template"], style["accent"], spec["duration"]))
     for w in warns:
         print("  warning:", w)

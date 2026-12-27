@@ -23,6 +23,8 @@ concurrency:
 
 jobs:
   reel:
+    # Scheduled runs only happen once you have set the repository variable POST_LIVE to true.
+    if: github.event_name == 'workflow_dispatch' || vars.POST_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -145,7 +145,7 @@ def test_dry_run_renders_but_never_posts(sandbox, monkeypatch):
     rc = pipeline.run(args(), cfg=CFG, ideas=IDEAS, state={"posts": []}, http=mock_http(log))
     assert rc == 0 and not log
     st = json.load(open(sandbox / "state" / "posted.json"))
-    assert st["posts"][0]["status"] == "rendered" and os.path.exists(sandbox / st["posts"][0]["file"])
+    assert st["posts"][0]["status"] == "dryrun" and os.path.exists(sandbox / st["posts"][0]["file"])
 
 
 def test_live_run_posts_once_and_records_media_id(sandbox, monkeypatch):
@@ -204,3 +204,8 @@ def test_llm_idea_is_validated(monkeypatch):
     bad = dict(good, caption="Guaranteed abs! #a")
     with pytest.raises(ValueError):
         llm.generate(cfg, "dodont", [], IDEAS[8], http=lambda body: {"content": [{"text": json.dumps(bad, ensure_ascii=False)}]})
+
+
+def test_dry_runs_do_not_use_up_ideas():
+    state = {"posts": [{"id": i["id"], "template": i["template"], "status": "dryrun"} for i in IDEAS]}
+    assert pipeline.pick_idea(IDEAS, state, CFG) is not None
