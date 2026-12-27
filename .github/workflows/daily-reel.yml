@@ -1,0 +1,67 @@
+name: Daily reel
+
+on:
+  schedule:
+    - cron: "30 4 * * *"        # 10:00 in India (04:30 UTC). Change the time here.
+  workflow_dispatch:
+    inputs:
+      post_live:
+        description: "Publish to Instagram? (false = render only, safe test)"
+        type: boolean
+        default: false
+      idea:
+        description: "Optional idea id from agent/ideas.json"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-reel
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and Python packages
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+          pip install numpy pillow edge-tts
+      - name: Run the reel agent
+        env:
+          # Scheduled runs only post when the repository variable POST_LIVE is exactly "true".
+          # Manual runs post only if you tick the box.
+          POST_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.post_live || vars.POST_LIVE }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          IDEA="${{ github.event_name == 'workflow_dispatch' && inputs.idea || '' }}"
+          if [ -n "$IDEA" ]; then python agent/pipeline.py --git --idea "$IDEA"; else python agent/pipeline.py --git; fi
+      - name: Keep the video for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          path: posts/*.mp4
+          if-no-files-found: ignore
+          retention-days: 7
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg
+          pip install numpy pillow pytest
+          python -m pytest tests -q
