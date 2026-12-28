@@ -5,14 +5,14 @@ render the video, check it, and (only when POST_LIVE=true) publish it to Instagr
   python agent/pipeline.py                 # render only (dry run), saves posts/<date>_<id>.mp4 and updates state
   POST_LIVE=true python agent/pipeline.py  # render and publish
   python agent/pipeline.py --idea dodont_squat --no-git
-Environment: IG_USER_ID, IG_ACCESS_TOKEN (publishing), ANTHROPIC_API_KEY (only if llm.enabled).
+Environment: WINDSOR_API_KEY (publishing via Windsor, default) or IG_USER_ID + IG_ACCESS_TOKEN (direct Meta), ANTHROPIC_API_KEY (only if llm.enabled).
 """
 import argparse, datetime, hashlib, json, os, random, shutil, subprocess, sys, tempfile, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import lint, instagram  # noqa: E402
+import lint, instagram, windsor  # noqa: E402
 
 TIME_FUNCS = None  # filled lazily: importing the renderer is slow and needs Pillow
 
@@ -253,7 +253,8 @@ def wait_for_url(url, tries=24):
 
 
 # ------------------------------------------------------------------ main
-def run(args, cfg=None, ideas=None, state=None, synth=None, http=instagram._http, sleep=time.sleep):
+def run(args, cfg=None, ideas=None, state=None, synth=None, http=instagram._http, sleep=time.sleep,
+        windsor_http=None):
     cfg = cfg or load_json(os.path.join(HERE, "config.json"))
     ideas = ideas if ideas is not None else load_json(os.path.join(HERE, "ideas.json"))["ideas"]
     state_path = os.path.join(ROOT, "state", "posted.json")
@@ -302,23 +303,33 @@ def run(args, cfg=None, ideas=None, state=None, synth=None, http=instagram._http
     for w in warns:
         print("  warning:", w)
     if live:
-        uid, tok = os.environ.get("IG_USER_ID"), os.environ.get("IG_ACCESS_TOKEN")
-        if not uid or not tok:
-            raise SystemExit("POST_LIVE is true but IG_USER_ID or IG_ACCESS_TOKEN is missing")
+        use_windsor = cfg.get("publisher", "windsor") == "windsor"
+        if use_windsor:
+            key = os.environ.get("WINDSOR_API_KEY")
+            uid = os.environ.get("IG_USER_ID") or cfg.get("windsor_account")
+            if not key or not uid:
+                raise SystemExit("POST_LIVE is true but WINDSOR_API_KEY (secret) or the account id is missing")
+        else:
+            uid, tok = os.environ.get("IG_USER_ID"), os.environ.get("IG_ACCESS_TOKEN")
+            if not uid or not tok:
+                raise SystemExit("POST_LIVE is true but IG_USER_ID or IG_ACCESS_TOKEN is missing")
         if args.git:
             git_push(["posts", "state"], "reel agent: add %s" % fname)
         url = "https://raw.githubusercontent.com/%s/%s/posts/%s" % (cfg["repo"], cfg["branch"], fname)
         if not wait_for_url(url):
             raise SystemExit("video URL is not reachable yet: " + url)
-        ok, detail = instagram.publishing_quota_ok(uid, tok, cfg["graph_host"], cfg["graph_version"], http)
-        print("publishing quota:", detail)
-        if not ok:
-            raise SystemExit("Instagram publishing limit reached for today")
         try:
-            mid = instagram.publish_reel(url, idea["caption"], uid, tok, cfg["graph_host"], cfg["graph_version"],
-                                         cfg["publish_wait_seconds"], http=http, sleep=sleep)
-        except instagram.InstagramError as e:
-            entry.update(status="failed", problems=["instagram: %s" % e])
+            if use_windsor:
+                mid = windsor.publish_reel(url, idea["caption"], uid, key, http=windsor_http or windsor._post)
+            else:
+                ok, detail = instagram.publishing_quota_ok(uid, tok, cfg["graph_host"], cfg["graph_version"], http)
+                print("publishing quota:", detail)
+                if not ok:
+                    raise SystemExit("Instagram publishing limit reached for today")
+                mid = instagram.publish_reel(url, idea["caption"], uid, tok, cfg["graph_host"],
+                                             cfg["graph_version"], cfg["publish_wait_seconds"], http=http, sleep=sleep)
+        except (instagram.InstagramError, windsor.WindsorError) as e:
+            entry.update(status="failed", problems=["publishing: %s" % e])
             state["posts"].append(entry)
             save_json(state_path, state)
             if args.git:

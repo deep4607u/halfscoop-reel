@@ -42,6 +42,7 @@ jobs:
           # Scheduled runs only post when the repository variable POST_LIVE is exactly "true".
           # Manual runs post only if you tick the box.
           POST_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.post_live || vars.POST_LIVE }}
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

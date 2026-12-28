@@ -2,10 +2,11 @@ import json, os, sys, types
 import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "agent"))
-import instagram, lint, llm, pipeline  # noqa
+import instagram, lint, llm, pipeline, windsor  # noqa
 
 IDEAS = json.load(open(os.path.join(ROOT, "agent", "ideas.json"), encoding="utf-8"))["ideas"]
 CFG = json.load(open(os.path.join(ROOT, "agent", "config.json")))
+GCFG = dict(CFG, publisher="graph")  # direct Meta route
 FAKE = lambda text: 1.9  # every spoken line lasts 1.9 s
 
 
@@ -154,7 +155,7 @@ def test_live_run_posts_once_and_records_media_id(sandbox, monkeypatch):
     monkeypatch.setenv("IG_ACCESS_TOKEN", "TOKEN")
     monkeypatch.setattr(pipeline, "wait_for_url", lambda u, tries=24: True)
     log = []
-    rc = pipeline.run(args(idea="barbell_60"), cfg=CFG, ideas=IDEAS, state={"posts": []}, http=mock_http(log),
+    rc = pipeline.run(args(idea="barbell_60"), cfg=GCFG, ideas=IDEAS, state={"posts": []}, http=mock_http(log),
                       sleep=lambda s: None)
     assert rc == 0
     st = json.load(open(sandbox / "state" / "posted.json"))["posts"][0]
@@ -165,7 +166,7 @@ def test_live_run_posts_once_and_records_media_id(sandbox, monkeypatch):
 def test_publish_failure_is_recorded_not_hidden(sandbox, monkeypatch):
     monkeypatch.setenv("POST_LIVE", "true"); monkeypatch.setenv("IG_USER_ID", "U1"); monkeypatch.setenv("IG_ACCESS_TOKEN", "TOKEN")
     monkeypatch.setattr(pipeline, "wait_for_url", lambda u, tries=24: True)
-    rc = pipeline.run(args(idea="barbell_60"), cfg=CFG, ideas=IDEAS, state={"posts": []},
+    rc = pipeline.run(args(idea="barbell_60"), cfg=GCFG, ideas=IDEAS, state={"posts": []},
                       http=mock_http([], fail_publish=True), sleep=lambda s: None)
     assert rc == 2
     st = json.load(open(sandbox / "state" / "posted.json"))["posts"][0]
@@ -209,3 +210,61 @@ def test_llm_idea_is_validated(monkeypatch):
 def test_dry_runs_do_not_use_up_ideas():
     state = {"posts": [{"id": i["id"], "template": i["template"], "status": "dryrun"} for i in IDEAS]}
     assert pipeline.pick_idea(IDEAS, state, CFG) is not None
+
+
+# ---------------------------------------------------------------- Windsor route
+def windsor_server(reply_text="Published video post (Reel) to Instagram account 1784. Media id: 1815", sse=False,
+                   status=200, is_error=False, calls=None):
+    calls = calls if calls is not None else []
+
+    def http(url, headers, body):
+        calls.append((headers, body))
+        if status != 200:
+            return status, {}, "nope"
+        m = body["method"]
+        if m == "initialize":
+            return 200, {"mcp-session-id": "S1"}, json.dumps({"jsonrpc": "2.0", "id": body["id"], "result": {}})
+        if m == "notifications/initialized":
+            return 202, {}, ""
+        assert headers["Mcp-Session-Id"] == "S1" and headers["Authorization"] == "Bearer KEY"
+        assert m == "tools/call" and body["params"]["name"] == "execute_action"
+        a = body["params"]["arguments"]
+        assert a["connector"] == "instagram" and a["action"] == "create_video_post" and a["account"] == "1784"
+        assert a["params"]["video_url"].startswith("https://") and a["params"]["caption"]
+        res = {"jsonrpc": "2.0", "id": body["id"], "result": {"isError": is_error,
+                                                              "content": [{"type": "text", "text": reply_text}]}}
+        return 200, {}, ("event: message\ndata: " + json.dumps(res) + "\n\n") if sse else json.dumps(res)
+    return http, calls
+
+
+@pytest.mark.parametrize("sse", [False, True])
+def test_windsor_publish_flow(sse):
+    http, calls = windsor_server(sse=sse)
+    assert windsor.publish_reel("https://v/x.mp4", "cap", "1784", "KEY", http=http) == "1815"
+    assert [b["method"] for h, b in calls] == ["initialize", "notifications/initialized", "tools/call"]
+
+
+def test_windsor_errors():
+    for kw in ({"status": 401}, {"is_error": True, "reply_text": "permission denied"}, {"reply_text": "queued"}):
+        http, _ = windsor_server(**kw)
+        with pytest.raises(windsor.WindsorError):
+            windsor.publish_reel("https://v/x.mp4", "cap", "1784", "KEY", http=http)
+
+
+def test_live_run_through_windsor(sandbox, monkeypatch):
+    monkeypatch.setenv("POST_LIVE", "true"); monkeypatch.setenv("WINDSOR_API_KEY", "KEY"); monkeypatch.setenv("IG_USER_ID", "1784")
+    monkeypatch.setattr(pipeline, "wait_for_url", lambda u, tries=24: True)
+    http, calls = windsor_server()
+    rc = pipeline.run(args(idea="barbell_60"), cfg=CFG, ideas=IDEAS, state={"posts": []}, windsor_http=http)
+    assert rc == 0
+    st = json.load(open(sandbox / "state" / "posted.json"))["posts"][0]
+    assert st["status"] == "posted" and st["media_id"] == "1815"
+    assert "raw.githubusercontent.com/deep4607u/halfscoop-reel/main/posts/" in calls[-1][1]["params"]["arguments"]["params"]["video_url"]
+
+
+def test_windsor_failure_is_recorded(sandbox, monkeypatch):
+    monkeypatch.setenv("POST_LIVE", "true"); monkeypatch.setenv("WINDSOR_API_KEY", "KEY"); monkeypatch.setenv("IG_USER_ID", "1784")
+    monkeypatch.setattr(pipeline, "wait_for_url", lambda u, tries=24: True)
+    http, _ = windsor_server(status=401)
+    assert pipeline.run(args(idea="barbell_60"), cfg=CFG, ideas=IDEAS, state={"posts": []}, windsor_http=http) == 2
+    assert json.load(open(sandbox / "state" / "posted.json"))["posts"][0]["status"] == "failed"

@@ -17,12 +17,13 @@ time, a new accent colour, intro and beat, times the voice to the screen, render
 1. Repository Settings > Actions > General > Workflow permissions: choose "Read and write permissions".
 2. Test without posting: Actions tab > "Daily reel" > Run workflow (leave "Publish" unticked). Download the video
    from the run's Artifacts, and listen to the Hindi voice. Nothing is posted.
-3. To allow posting you need an Instagram professional (Business or Creator) account, a Meta developer app with the
-   `instagram_content_publish` permission, the Instagram user id, and an access token.
-   Guide: https://developers.facebook.com/docs/instagram-platform/content-publishing
-   Add repository secrets (Settings > Secrets and variables > Actions): `IG_USER_ID` and `IG_ACCESS_TOKEN`.
-   Never paste them in chat or in a file. Tokens expire (long-lived ones after about 60 days unless refreshed;
-   a Business system-user token does not expire). When it expires the run fails and emails you.
+3. To allow posting, add ONE secret (Settings > Secrets and variables > Actions > Secrets): `WINDSOR_API_KEY`.
+   Get it from your Windsor.ai account (API access / Team Management). The agent posts through your existing
+   Windsor connection to `halfscoop_3`, the same way the chat did, so you need no Meta developer app.
+   Never paste the key in chat or in a file. The key works for your whole Windsor account (every platform you
+   connected there), so keep it only in GitHub secrets and regenerate it in Windsor if it ever leaks.
+   (Prefer a direct Meta connection instead? Set `"publisher": "graph"` in `agent/config.json` and add secrets
+   `IG_USER_ID` and `IG_ACCESS_TOKEN`; see https://developers.facebook.com/docs/instagram-platform/content-publishing .)
 4. First live run: Run workflow with "Publish" ticked, and watch it. Then turn on the daily schedule for posting:
    Settings > Secrets and variables > Actions > Variables > New variable `POST_LIVE` = `true`.
    To stop posting any time, delete the variable or set it to `false`.
@@ -39,8 +40,8 @@ No banned claims (guaranteed, detox, fat burner...), no percentages except real 
 at most 5 hashtags, one call to action, items of 8 words or fewer, title length limits.
 
 ## Honest limits
-- The posting code follows Meta's published steps (create container, wait for FINISHED, publish) and is tested
-  against a mock only. Your first live run is the real test.
+- Posting through Windsor talks to Windsor's MCP server over HTTP and is tested against a mock only. Your first
+  live run is the real test. The direct Meta route is also mock-tested only.
 - The Hindi voice (edge-tts) needs internet in GitHub Actions, which it has. Quality is a Microsoft neural voice;
   listen before enabling posting.
 - On-screen text is English (the reel font has no Devanagari). The voice is Hindi.
