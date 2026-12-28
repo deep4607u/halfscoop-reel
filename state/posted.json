@@ -1,1 +1,18 @@
-{"posts": []}
+{
+ "posts": [
+  {
+   "id": "myth_sweat",
+   "template": "myth",
+   "accent": "pink",
+   "intro": "drop",
+   "file": "posts/2026-12-28_myth_sweat.mp4",
+   "time": "2026-12-28T07:50:08+00:00",
+   "duration": 27.7,
+   "notes": [
+    "voice engine: edge-tts (hi-IN-MadhurNeural)"
+   ],
+   "warnings": [],
+   "status": "dryrun"
+  }
+ ]
+}
