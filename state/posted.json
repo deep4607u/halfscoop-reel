@@ -133,6 +133,21 @@
    ],
    "warnings": [],
    "status": "dryrun"
+  },
+  {
+   "id": "quiz_rpe",
+   "template": "quiz",
+   "accent": "lime",
+   "intro": "drop",
+   "music": "lofi",
+   "file": "posts/2026-12-30_quiz_rpe.mp4",
+   "time": "2026-12-30T15:32:00+00:00",
+   "duration": 32.9,
+   "notes": [
+    "voice engine: edge-tts (hi-IN-MadhurNeural)"
+   ],
+   "warnings": [],
+   "status": "dryrun"
   }
  ]
 }
