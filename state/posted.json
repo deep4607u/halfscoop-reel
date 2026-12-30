@@ -43,6 +43,21 @@
    ],
    "warnings": [],
    "status": "dryrun"
+  },
+  {
+   "id": "quiz_rpe",
+   "template": "quiz",
+   "accent": "pink",
+   "intro": "slide",
+   "music": "trap",
+   "file": "posts/2026-12-30_quiz_rpe.mp4",
+   "time": "2026-12-30T12:23:28+00:00",
+   "duration": 23.8,
+   "notes": [
+    "voice engine: edge-tts (hi-IN-MadhurNeural)"
+   ],
+   "warnings": [],
+   "status": "dryrun"
   }
  ]
 }
