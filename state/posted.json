@@ -28,6 +28,21 @@
    ],
    "warnings": [],
    "status": "dryrun"
+  },
+  {
+   "id": "ladder_pullup",
+   "template": "ladder",
+   "accent": "lime",
+   "intro": "drop",
+   "music": "lofi",
+   "file": "posts/2026-12-30_ladder_pullup.mp4",
+   "time": "2026-12-30T12:06:45+00:00",
+   "duration": 26.7,
+   "notes": [
+    "voice engine: edge-tts (hi-IN-MadhurNeural)"
+   ],
+   "warnings": [],
+   "status": "dryrun"
   }
  ]
 }
