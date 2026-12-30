@@ -88,6 +88,21 @@
    ],
    "warnings": [],
    "status": "dryrun"
+  },
+  {
+   "id": "clock_gymday",
+   "template": "clock",
+   "accent": "lime",
+   "intro": "drop",
+   "music": "trap",
+   "file": "posts/2026-12-30_clock_gymday.mp4",
+   "time": "2026-12-30T12:46:40+00:00",
+   "duration": 24.8,
+   "notes": [
+    "voice engine: edge-tts (hi-IN-MadhurNeural)"
+   ],
+   "warnings": [],
+   "status": "dryrun"
   }
  ]
 }
