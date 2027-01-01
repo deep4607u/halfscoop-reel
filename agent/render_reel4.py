@@ -39,7 +39,7 @@ def _qz(spec, es):
     opts = spec["options"][:3]
     ans = int(spec.get("answer", 0))
     if "t_opt0" in spec:  # voice-driven: options appear as they are read, answer lands on its line
-        t_opt = [spec["t_opt0"] + 0.4 * i for i in range(len(opts))]
+        t_opt = list(spec["t_opts"])[:len(opts)] if spec.get("t_opts") else [spec["t_opt0"] + 0.4 * i for i in range(len(opts))]
         return opts, ans, t_opt, spec["t_cd0"], spec["t_rev"]
     t_opt = [1.9 + 0.35 * i for i in range(len(opts))]
     t_cd0 = t_opt[-1] + 0.6

@@ -191,6 +191,19 @@ add(id="quiz_muscle", template="quiz", spec={
            "outro": "तुम्हारा muscle guess क्या था? Comment करो, save करो, share करो।"},
     caption="x", keywords=["biggest muscle"])
 
+add(id="coach_squat", template="coach", spec={
+    "title": "FIX YOUR SQUAT", "subtitle": "",
+    "lift": "SQUAT", "cues": ["CHEST UP", "HEELS DOWN", "CORE TIGHT"],
+    "t0": 0.9, "period": 2.8, "t_cues": [8.0, 10.2, 12.6], "t_right": 14.8,
+    "end_title": "SAVE. SHARE.", "end_sub": "COMMENT YOUR FIX."},
+    voice={"timed": [[0.8, "तुम्हारा squat form शायद गलत है। Side से देखो।"],
+                     [3.4, "ये wrong form है। Back round, heels ऊपर, आगे झुकना।"],
+                     [7.9, "Fix one। Chest ऊपर रखो।"],
+                     [10.0, "Fix two। Weight heels पर रखो।"],
+                     [12.4, "Fix three। Core tight रखो।"]],
+           "outro": "अब ये right form है। तुम्हारी squat form में क्या problem है? Comment करो, save करो, share करो।"},
+    caption="x", keywords=["squat form", "squat tips"])
+
 CAP = {
  "tips_pushup": ("3 push-up tips: hands under your shoulders, a straight body line, and a slow lower.\n\nFilm a set from the side to check your push-up form. Save this for your next push-up day.\n\n#pushups #pushuptips #gymtips #halfscoop", ["push-up tips", "push-up form"]),
  "versus_log": ("Do you log your sets? Writing down last week's reps shows you what to beat today.\n\nA simple workout log keeps progressive overload honest. Save this and log your next set.\n\n#workoutlog #progressiveoverload #gymtips #halfscoop", ["workout log", "progressive overload"]),
@@ -202,6 +215,7 @@ CAP = {
  "dodont_squat": ("Squat dos and don'ts: brace, control the way down, keep your heels planted, do not rush the bottom.\n\nGood squat form and squat tips start with a strict set. Save this for leg day.\n\n#squat #squattips #gymtips #halfscoop", ["squat tips", "squat form"]),
  "ladder_pushup": ("A push-up progression: wall, incline, knee, full and slow push-ups.\n\nFind your step in this push-up progression and climb one rung at a time. Save this.\n\n#pushupprogression #pushups #gymtips #halfscoop", ["push-up progression", "push-ups"]),
  "quiz_legs": ("Quiz: which move trains the most leg muscles at once? Leg extension, barbell squat or calf raise.\n\nSettle it before your next leg day. Comment your answer below.\n\n#legday #squat #gymquiz #halfscoop", ["leg day", "barbell squat"]),
+ "coach_squat": ("Squat form fix: 3 squat tips for a rounded back, lifting heels and folding forward.\n\nFilm your next set from the side to check your squat form. Which fix do you need? Comment your problem below.\n\n#squatform #squattips #gymtips #halfscoop", ["squat form", "squat tips"]),
  "quiz_muscle": ("Quiz: which is the biggest muscle in the body? Biceps, gluteus maximus or pecs.\n\nThe answer is in the reel. Comment your guess for the biggest muscle.\n\n#gymquiz #glutes #musclefacts #halfscoop", ["biggest muscle", "gluteus maximus"]),
  "quiz_rpe": ("Quiz: what does RPE stand for? Rate of Perceived Exertion, Reps Per Exercise or Rest Period Extension.\n\nRPE rates how hard a set felt, so it helps you pick your next weight for strength training. Comment your answer below.\n\n#rpe #gymquiz #strengthtraining #halfscoop", ["rpe", "strength training"]),
  "ladder_pullup": ("A pull-up progression in 5 steps: dead hang, scapular pulls, band-assisted, negatives and a full pull-up.\n\nPull-ups get easier one step at a time, so find your step in this pull-up progression. Save this.\n\n#pullups #pullupprogression #gymtips #halfscoop", ["pull-up progression", "pull-ups"]),

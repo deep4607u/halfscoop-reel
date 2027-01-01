@@ -9,6 +9,9 @@ import numpy as np
 import render_reel as rr
 import render_reel3  # registers every template and the voice wrapper
 import render_reel4  # registers quiz, clock, calendar
+import render_reel5  # registers coach
+import render_reel6  # registers anatomy
+import render_reel7  # registers front, cartoon, pixel, posture
 
 SR = rr.SR
 
