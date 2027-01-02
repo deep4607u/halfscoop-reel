@@ -288,6 +288,232 @@ LOOKS = {"karaoke": look_karaoke, "food": look_food, "wave": look_wave}
 BGS = {"karaoke": [(0, (18, 10, 44)), (1, (6, 6, 18))], "food": [(0, (28, 16, 50)), (1, (8, 6, 20))], "wave": [(0, (6, 10, 34)), (1, (20, 8, 50))]}
 
 
+
+# ------------------------------------------------------------------ generic icon scenes
+def ic_dumbbell(g, x, y, s, c):
+    dumbbell(g, x, y, 0.42 * s, plate=c, n=2)
+
+
+def ic_heavy(g, x, y, s, c):
+    dumbbell(g, x, y, 0.42 * s, plate=(200, 60, 60), n=3)
+
+
+def ic_no(g, x, y, s, c):
+    g.circ((x, y), 92 * s, outline=(255, 70, 70), width=int(16 * s))
+    g.line((x - 65 * s, y + 65 * s), (x + 65 * s, y - 65 * s), 16 * s, (255, 70, 70))
+
+
+def ic_clock(g, x, y, s, c):
+    g.circ((x, y), 80 * s, fill=(240, 244, 255)); g.circ((x, y), 66 * s, fill=(30, 36, 70))
+    g.line((x, y), (x, y - 46 * s), 9 * s, c); g.line((x, y), (x + 34 * s, y + 14 * s), 9 * s, (255, 255, 255))
+    g.rrect((x - 14 * s, y - 104 * s, x + 14 * s, y - 84 * s), 6 * s, fill=(240, 244, 255))
+
+
+def ic_heart(g, x, y, s, c):
+    g.circ((x - 34 * s, y - 20 * s), 44 * s, fill=c); g.circ((x + 34 * s, y - 20 * s), 44 * s, fill=c)
+    g.poly([(x - 76 * s, y - 4 * s), (x + 76 * s, y - 4 * s), (x, y + 78 * s)], fill=c)
+    g.line((x - 60 * s, y + 6 * s), (x - 20 * s, y + 6 * s), 8 * s, (255, 255, 255)); g.line((x - 20 * s, y + 6 * s), (x, y - 30 * s), 8 * s, (255, 255, 255))
+    g.line((x, y - 30 * s), (x + 16 * s, y + 30 * s), 8 * s, (255, 255, 255)); g.line((x + 16 * s, y + 30 * s), (x + 60 * s, y + 6 * s), 8 * s, (255, 255, 255))
+
+
+def ic_thermo(g, x, y, s, c):
+    g.rrect((x - 24 * s, y - 90 * s, x + 24 * s, y + 40 * s), 24 * s, fill=(240, 244, 255))
+    g.circ((x, y + 56 * s), 42 * s, fill=(240, 244, 255)); g.circ((x, y + 56 * s), 30 * s, fill=c)
+    g.rrect((x - 11 * s, y - 20 * s, x + 11 * s, y + 50 * s), 10 * s, fill=c)
+
+
+def ic_wave(g, x, y, s, c):
+    pts = [(x - 100 * s + i * 8 * s, y + 40 * s * math.sin(i * 0.5)) for i in range(26)]
+    for p, q in zip(pts, pts[1:]):
+        g.line(p, q, 14 * s, c)
+
+
+def ic_joint(g, x, y, s, c):
+    g.line((x - 70 * s, y + 60 * s), (x, y), 26 * s, (240, 236, 225)); g.line((x, y), (x + 60 * s, y - 50 * s), 26 * s, (240, 236, 225))
+    g.circ((x, y), 30 * s, fill=c)
+
+
+def ic_shield(g, x, y, s, c):
+    g.poly([(x - 70 * s, y - 70 * s), (x + 70 * s, y - 70 * s), (x + 70 * s, y + 10 * s), (x, y + 84 * s), (x - 70 * s, y + 10 * s)], fill=c)
+    g.line((x - 30 * s, y), (x - 6 * s, y + 26 * s), 14 * s, (20, 30, 40)); g.line((x - 6 * s, y + 26 * s), (x + 36 * s, y - 24 * s), 14 * s, (20, 30, 40))
+
+
+def ic_arrow(g, x, y, s, c):
+    g.poly([(x, y - 84 * s), (x + 70 * s, y), (x + 26 * s, y), (x + 26 * s, y + 70 * s), (x - 26 * s, y + 70 * s), (x - 26 * s, y), (x - 70 * s, y)], fill=c)
+
+
+def ic_bottle(g, x, y, s, c):
+    g.rrect((x - 26 * s, y - 100 * s, x + 26 * s, y - 70 * s), 8 * s, fill=(90, 96, 140))
+    g.rrect((x - 44 * s, y - 72 * s, x + 44 * s, y + 90 * s), 22 * s, fill=(210, 230, 255))
+    g.rrect((x - 36 * s, y - 20 * s, x + 36 * s, y + 82 * s), 16 * s, fill=c)
+
+
+def ic_drop(g, x, y, s, c):
+    g.poly([(x, y - 90 * s), (x + 56 * s, y + 20 * s), (x - 56 * s, y + 20 * s)], fill=c)
+    g.circ((x, y + 24 * s), 56 * s, fill=c); g.circ((x - 18 * s, y + 14 * s), 12 * s, fill=lighten(c, .5))
+
+
+def ic_battery(g, x, y, s, c):
+    g.rrect((x - 90 * s, y - 50 * s, x + 80 * s, y + 50 * s), 16 * s, fill=(240, 244, 255))
+    g.rrect((x + 80 * s, y - 20 * s, x + 100 * s, y + 20 * s), 6 * s, fill=(240, 244, 255))
+    g.rrect((x - 78 * s, y - 38 * s, x + 66 * s, y + 38 * s), 10 * s, fill=c)
+
+
+def ic_target(g, x, y, s, c):
+    for r, col in ((86, (240, 244, 255)), (62, (30, 36, 70)), (40, c), (16, (255, 255, 255))):
+        g.circ((x, y), r * s, fill=col)
+
+
+def ic_bag(g, x, y, s, c):
+    g.rrect((x - 90 * s, y - 40 * s, x + 90 * s, y + 80 * s), 30 * s, fill=(70, 80, 130))
+    g.circ((x, y - 40 * s), 44 * s, outline=(150, 160, 210), width=int(12 * s))
+    g.rrect((x - 20 * s, y - 20 * s, x + 20 * s, y + 20 * s), 8 * s, fill=c)
+
+
+def ic_plus(g, x, y, s, c):
+    g.circ((x, y), 84 * s, fill=c)
+    g.line((x - 44 * s, y), (x + 44 * s, y), 22 * s, (255, 255, 255)); g.line((x, y - 44 * s), (x, y + 44 * s), 22 * s, (255, 255, 255))
+
+
+def ic_q(g, x, y, s, c):
+    g.text((x, y), "?", 260 * s, c)
+
+
+ICONS = {"dumbbell": ic_dumbbell, "heavy": ic_heavy, "no": ic_no, "clock": ic_clock, "heart": ic_heart, "thermo": ic_thermo, "wave": ic_wave,
+         "joint": ic_joint, "shield": ic_shield, "arrow": ic_arrow, "bottle": ic_bottle, "drop": ic_drop, "battery": ic_battery, "target": ic_target,
+         "bag": ic_bag, "plus": ic_plus, "q": ic_q}
+
+
+def look_scenes(g, t, spec, es, e):
+    words = spec["words"]
+    accent = tuple(spec.get("accent_rgb", YEL))
+    scenes = spec["scenes"]
+    cur = scenes[0]
+    for sc in scenes:
+        if t >= sc["t"] - 0.05:
+            cur = sc
+    for it in cur["items"]:
+        k = pop(t, it["at"])
+        if k <= 0:
+            continue
+        x, y, sz = it["x"], it["y"], it.get("s", 1.0)
+        c = tuple(it.get("c", accent))
+        fresh = t - it["at"] < 0.5
+        if it["k"] != "q":
+            w = 150 * sz * k
+            g.rrect((x - w, y - w * 1.0, x + w, y + w * 1.0), 40, fill=(34, 38, 74), outline=accent if fresh else (70, 76, 120), width=5)
+            ICONS[it["k"]](g, x, y - 18 * sz * k, 1.25 * sz * k, c)
+            g.text((x, y + w * 0.74), it["label"], 50 * sz * k, (255, 255, 255))
+        else:
+            ICONS["q"](g, x, y, 2.0 * k * (1 + 0.04 * e), c)
+    ws = words[sentence_at(words, t)]
+    g.rrect((50, 1440, 1030, 1720), 40, fill=(16, 18, 40))
+    draw_words(g, ws, t, 1580, 66 if len(ws) > 6 else 80, accent)
+
+
+LOOKS["scenes"] = look_scenes
+BGS["scenes"] = [(0, (28, 16, 50)), (1, (8, 6, 20))]
+
+
+def _interp(kf, t):
+    if t <= kf[0][0]:
+        return kf[0][1]
+    for (a, va), (b, vb) in zip(kf, kf[1:]):
+        if t <= b:
+            u = (t - a) / max(b - a, 1e-6)
+            u = u * u * (3 - 2 * u)
+            return va + (vb - va) * u
+    return kf[-1][1]
+
+
+def _mix(a, b, u):
+    return tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
+
+
+def look_thermo(g, t, spec, es, e):
+    words = spec["words"]
+    accent = tuple(spec.get("accent_rgb", YEL))
+    L = _interp(spec["fill"], t)
+    col = _mix((70, 150, 255), (255, 110, 40), min(1, L * 1.1))
+    x, top, bot = 190, 470, 1130
+    g.rrect((x - 62, top - 20, x + 62, bot + 10), 62, fill=(24, 28, 60), outline=(120, 130, 190), width=6)
+    g.circ((x, bot + 90), 118, fill=(24, 28, 60), outline=(120, 130, 190), width=6)
+    g.circ((x, bot + 90), 98, fill=col)
+    y0 = bot - L * (bot - top)
+    g.rrect((x - 36, y0, x + 36, bot + 60), 30, fill=col)
+    g.text((x, bot + 92), "%d\u00b0" % int(20 + L * 20), 64, (255, 255, 255))
+    for i in range(5):
+        yy = top + i * (bot - top) / 4
+        g.line((x + 78, yy), (x + 120, yy), 6, (120, 130, 190))
+    rows = spec["steps"]
+    for i, (at, label, c) in enumerate(rows):
+        y = 490 + i * 132
+        k = pop(t, at)
+        on = k > 0
+        cc = tuple(c)
+        box = (330, y - 54, 1030, y + 54)
+        if on:
+            g.rrect(box, 36, fill=(34, 38, 74), outline=cc if t - at < 0.6 else (90, 98, 150), width=6)
+            g.circ((410, y), 42 * min(k, 1.15), fill=cc)
+            g.line((392, y), (406, y + 16), 10, (20, 14, 30))
+            g.line((406, y + 16), (432, y - 16), 10, (20, 14, 30))
+            g.text((720, y + 2), label, 60, (255, 255, 255))
+        else:
+            g.rrect(box, 36, fill=(20, 22, 48), outline=(48, 54, 92), width=4)
+            g.circ((410, y), 36, outline=(60, 66, 110), width=5)
+            g.text((720, y + 2), label, 60, (70, 76, 120))
+    ws = words[sentence_at(words, t)]
+    draw_words(g, ws, t, 1580, 70 if len(ws) > 6 else 84, accent)
+
+
+def look_bottle(g, t, spec, es, e):
+    words = spec["words"]
+    accent = tuple(spec.get("accent_rgb", YEL))
+    L = _interp(spec["fill"], t)
+    cx, top, bot = 540, 560, 1340
+    g.rrect((cx - 70, 420, cx + 70, 540), 20, fill=(22, 30, 66), outline=(150, 190, 255), width=6)
+    g.rrect((cx - 55, 370, cx + 55, 430), 14, fill=(70, 170, 255))
+    g.rrect((cx - 190, 500, cx + 190, bot + 40), 100, fill=(16, 22, 52))
+    yt = bot - L * (bot - top)
+    if L > 0.02:
+        pts = [(cx - 176 + i * 16, yt + 9 * math.sin(i * 0.6 + t * 4.5)) for i in range(0, 24)]
+        g.rrect((cx - 176, yt + 40, cx + 176, bot + 26), 86, fill=(40, 130, 240))
+        g.poly(pts + [(cx + 176, yt + 70), (cx - 176, yt + 70)], fill=(70, 170, 255))
+        for i in range(7):
+            ph = (t * 0.35 + i * 0.37) % 1.0
+            bx = cx - 120 + (i * 83) % 240 + 10 * math.sin(t * 3 + i)
+            by = bot - ph * max(10, bot - yt - 30)
+            if by > yt + 40:
+                g.circ((bx, by), 7 + (i % 3) * 3, fill=(170, 215, 255))
+    g.rrect((cx - 190, 500, cx + 190, bot + 40), 100, outline=(150, 190, 255), width=8)
+    g.text((cx, bot - 330), "%d%%" % int(L * 100), 120, (255, 255, 255)) if L > 0.12 else None
+    for st in spec.get("sips", []):
+        u = (t - st) / 0.5
+        if 0 <= u <= 1:
+            yy = 250 + u * max(10, yt - 250)
+            g.circ((cx, yy), 26, fill=(90, 190, 255))
+            g.poly([(cx, yy - 70), (cx - 22, yy - 20), (cx + 22, yy - 20)], fill=(90, 190, 255))
+    for i, (at, label, side, y, c) in enumerate(spec["tags"]):
+        u = t - at
+        if 0 <= u < 2.4:
+            k = pop(t, at)
+            fade = 1.0 if u < 1.9 else max(0.0, (2.4 - u) / 0.5)
+            w = g.text_w(label, 58) / 2 + 40
+            x = 195 if side == "l" else 885
+            if fade > 0.05:
+                sh = 1 if side == "r" else -1
+                g.rrect((x - w * k, y - 52 * k, x + w * k, y + 52 * k), 40, fill=_mix((16, 22, 52), tuple(c), 0.0 if fade > .9 else 0.0), outline=tuple(c), width=6)
+                g.text((x, y + 2), label, 58 * k, (255, 255, 255) if fade > .6 else (170, 176, 200))
+    ws = words[sentence_at(words, t)]
+    draw_words(g, ws, t, 1600, 70 if len(ws) > 6 else 84, accent)
+
+
+LOOKS["thermo"] = look_thermo
+BGS["thermo"] = [(0, (34, 14, 40)), (1, (8, 6, 20))]
+LOOKS["bottle"] = look_bottle
+BGS["bottle"] = [(0, (8, 22, 60)), (1, (4, 8, 26))]
+
+
 def lyric_base(spec, st):
     return vgrad(BGS[spec.get("look", "karaoke")], (W, H))
 
@@ -362,6 +588,10 @@ def lyric_draw(img, d, t, spec, D, es, st):
 
 def lyric_events(spec, D, es, st):
     calm = spec.get("calm")
+    extra = []
+    for sc in spec.get("scenes", []):
+        for it in sc["items"]:
+            extra += [("ding", it["at"]), ("pop", it["at"] + 0.02)]
     ev = [("boom", 0.0), ("glitch", 0.0), ("zap", 0.1), ("whoosh", 1.35)] if calm else [("boom", 0.0), ("glitch", 0.0), ("zap", 0.1), ("scratch", 0.55), ("glitch", 1.05), ("whoosh", 1.35)]
     for si, s in enumerate(spec["words"]):
         if calm:
@@ -383,6 +613,7 @@ def lyric_events(spec, D, es, st):
     for sp in spec.get("sips", []):
         ev.append(("pop", sp))
         ev.append(("laser", sp + 0.3))
+    ev += extra
     ev += [("riser", es - 1.0), ("boom", es), ("airhorn", es + 0.05), ("ding", es + 0.5), ("ding", es + 0.9), ("ding", es + 1.3)]
     return [(k, max(0.0, a)) for k, a in ev if a < D - 0.1]
 
