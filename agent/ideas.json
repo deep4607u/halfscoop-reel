@@ -855,6 +855,108 @@
     "squat form",
     "squat tips"
    ]
+  },
+  {
+   "id": "bench3d",
+   "template": "bench3d",
+   "spec": {
+    "title": "BENCH PRESS SETUP",
+    "subtitle": "",
+    "cues": [
+     "FEET PLANTED",
+     "SHOULDER BLADES BACK",
+     "BAR PATH"
+    ],
+    "end_title": "SAVE. SHARE.",
+    "end_sub": "COMMENT YOUR CUE.",
+    "t0": 1.0,
+    "period": 3.4,
+    "t_cues": [
+     5.5,
+     8.8,
+     12.1
+    ],
+    "duration": 20.0
+   },
+   "voice": {
+    "timed": [
+     [
+      0.4,
+      "बेंच press में weight से पहले setup देखो।"
+     ],
+     [
+      3.0,
+      "पहले side से, फिर ऊपर से।"
+     ],
+     [
+      5.4,
+      "Cue one। पैर ज़मीन पर, मज़बूती से।"
+     ],
+     [
+      8.7,
+      "Cue two। Shoulder blades पीछे और नीचे।"
+     ],
+     [
+      12.0,
+      "Cue three। Bar का path हल्का diagonal रखो।"
+     ]
+    ],
+    "outro": "कौन सा cue तुम miss करते हो? Comment करो, save करो, share करो।"
+   },
+   "caption": "Bench press setup in 3 cues: feet planted, shoulder blades back and down, and a smooth bar path.\n\nWatch it from four angles, then film your own setup. Which cue do you miss? Comment your answer below.\n\n#benchpress #benchpresstips #gymtips #halfscoop",
+   "keywords": [
+    "bench press setup",
+    "shoulder blades"
+   ]
+  },
+  {
+   "id": "sunset_rules",
+   "template": "sunset",
+   "spec": {
+    "title": "NAYA SAAL, 3 RULES",
+    "subtitle": "",
+    "cues": [
+     "SHOW UP",
+     "ADD WEIGHT",
+     "SLEEP"
+    ],
+    "end_title": "SAVE. SHARE.",
+    "end_sub": "COMMENT YOUR GOAL.",
+    "t0": 0.8,
+    "period": 3.0,
+    "t_cues": [
+     3.4,
+     6.9,
+     10.9
+    ],
+    "duration": 20.0
+   },
+   "voice": {
+    "timed": [
+     [
+      0.2,
+      "नया साल, नया plan। बस तीन simple rules।"
+     ],
+     [
+      3.3,
+      "Rule one। Show up। बस gym पहुँचो।"
+     ],
+     [
+      6.8,
+      "Rule two। हर हफ्ते थोड़ा weight बढ़ाओ।"
+     ],
+     [
+      10.8,
+      "Rule three। नींद पूरी लो, body नींद में recover करती है।"
+     ]
+    ],
+    "outro": "तुम्हारा इस साल का goal क्या है? Comment करो, save करो, share करो।"
+   },
+   "caption": "New year plan in three rules: show up, add a little weight each week, and sleep enough.\n\nUse this as your new year gym plan. What is your goal for 2027? Comment it below.\n\n#newyeargoals #gymmotivation #fitnessplan #halfscoop",
+   "keywords": [
+    "new year plan",
+    "gym plan"
+   ]
   }
  ]
 }

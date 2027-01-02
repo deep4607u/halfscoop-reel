@@ -12,6 +12,8 @@ import render_reel4  # registers quiz, clock, calendar
 import render_reel5  # registers coach
 import render_reel6  # registers anatomy
 import render_reel7  # registers front, cartoon, pixel, posture
+import render_reel8  # registers bench3d
+import render_reel9  # registers sunset
 
 SR = rr.SR
 

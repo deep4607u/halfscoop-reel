@@ -47,23 +47,26 @@ def radial(size, cx, cy, r, col, gain=1.0):
 
 
 class G:
-    def __init__(self, im=None, bg=(8, 10, 18)):
-        self.im = im if im is not None else Image.new("RGB", (W * SS, H * SS), bg)
+    def __init__(self, im=None, bg=(8, 10, 18), ss=SS, origin=(0, 0), size=None, mode="RGB"):
+        self.ss = ss
+        self.ox, self.oy = origin
+        if im is None:
+            sz = size or (W, H)
+            im = Image.new(mode, (int(sz[0] * ss), int(sz[1] * ss)), bg if mode == "RGB" else (0, 0, 0, 0))
+        self.im = im
         self.d = ImageDraw.Draw(self.im)
 
-    # --- geometry helpers
-    @staticmethod
-    def _p(p):
-        return (p[0] * SS, p[1] * SS)
+    def _p(self, p):
+        return ((p[0] - self.ox) * self.ss, (p[1] - self.oy) * self.ss)
 
     def blank(self):
-        return G(Image.new("RGB", self.im.size, (0, 0, 0)))
+        return G(Image.new("RGB", self.im.size, (0, 0, 0)), ss=self.ss, origin=(self.ox, self.oy))
 
     def line(self, p, q, w, col, cap=True):
         a, b = self._p(p), self._p(q)
-        self.d.line((a[0], a[1], b[0], b[1]), fill=col, width=max(1, int(w * SS)))
+        self.d.line((a[0], a[1], b[0], b[1]), fill=col, width=max(1, int(w * self.ss)))
         if cap:
-            r = w * SS / 2
+            r = w * self.ss / 2
             for e in (a, b):
                 self.d.ellipse((e[0] - r, e[1] - r, e[0] + r, e[1] + r), fill=col)
 
@@ -72,25 +75,25 @@ class G:
 
     def circ(self, c, r, fill=None, outline=None, width=0):
         x, y = self._p(c)
-        r *= SS
-        self.d.ellipse((x - r, y - r, x + r, y + r), fill=fill, outline=outline, width=int(width * SS))
+        r *= self.ss
+        self.d.ellipse((x - r, y - r, x + r, y + r), fill=fill, outline=outline, width=int(width * self.ss))
 
     def rrect(self, box, rad, fill=None, outline=None, width=0):
-        b = [v * SS for v in box]
-        self.d.rounded_rectangle(b, radius=rad * SS, fill=fill, outline=outline, width=int(width * SS))
+        b = [(box[0] - self.ox) * self.ss, (box[1] - self.oy) * self.ss, (box[2] - self.ox) * self.ss, (box[3] - self.oy) * self.ss]
+        self.d.rounded_rectangle(b, radius=rad * self.ss, fill=fill, outline=outline, width=int(width * self.ss))
 
     def arc(self, box, a0, a1, col, w):
-        b = [v * SS for v in box]
-        self.d.arc(b, a0, a1, fill=col, width=int(w * SS))
+        b = [(box[0] - self.ox) * self.ss, (box[1] - self.oy) * self.ss, (box[2] - self.ox) * self.ss, (box[3] - self.oy) * self.ss]
+        self.d.arc(b, a0, a1, fill=col, width=int(w * self.ss))
 
     def text(self, xy, s, size, col, anchor="mm", font_fn=None):
         import render_reel as rr
-        f = (font_fn or rr.font)(int(size * SS))
+        f = (font_fn or rr.font)(int(size * self.ss))
         self.d.text(self._p(xy), s, font=f, fill=col, anchor=anchor)
 
     def text_w(self, s, size):
         import render_reel as rr
-        return self.d.textlength(s, font=rr.font(int(size * SS))) / SS
+        return self.d.textlength(s, font=rr.font(int(size * self.ss))) / self.ss
 
     # --- tube shading: looks like a lit round limb
     def tube(self, p, q, w, col, rim=None):
@@ -110,7 +113,7 @@ class G:
     def bloom(self, draw_fn, radius, gain=1.0):
         layer = self.blank()
         draw_fn(layer)
-        b = layer.im.filter(ImageFilter.GaussianBlur(radius * SS))
+        b = layer.im.filter(ImageFilter.GaussianBlur(radius * self.ss))
         if gain != 1.0:
             b = b.point(lambda v: min(255, int(v * gain)))
         self.im = ImageChops.add(self.im, b)
@@ -124,10 +127,11 @@ class G:
         """soft dark shadow of whatever draw_fn draws (white on black mask)"""
         m = self.blank()
         draw_fn(m)
-        mask = m.im.convert("L").filter(ImageFilter.GaussianBlur(radius * SS)).point(lambda v: int(v * opacity))
+        mask = m.im.convert("L").filter(ImageFilter.GaussianBlur(radius * self.ss)).point(lambda v: int(v * opacity))
         dark = Image.new("RGB", self.im.size, (0, 0, 0))
-        self.im.paste(dark, (int(offset[0] * SS), int(offset[1] * SS)), mask)
+        self.im.paste(dark, (int(offset[0] * self.ss), int(offset[1] * self.ss)), mask)
         self.d = ImageDraw.Draw(self.im)
 
     def out(self):
-        return self.im.resize((W, H), Image.LANCZOS)
+        w, h = self.im.size
+        return self.im.resize((int(w / self.ss), int(h / self.ss)), Image.LANCZOS)
