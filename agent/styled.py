@@ -14,6 +14,7 @@ import render_reel6  # registers anatomy
 import render_reel7  # registers front, cartoon, pixel, posture
 import render_reel8  # registers bench3d
 import render_reel9  # registers sunset
+import render_reel10  # registers lyric
 
 SR = rr.SR
 
